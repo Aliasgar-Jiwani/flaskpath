@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#F6F3EC" id="theme-color-meta" />
+    <meta
+      name="description"
+      content="FlaskPath: a mobile-first practical lab for Web Development Using Python (SBCAI2TT203AMI, BCA-AI Semester II). Build a college notice board right in your browser."
+    />
+    <title>FlaskPath — Practical Python Web Dev Lab</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('flaskpath:v1');
+          var theme = 'light';
+          if (raw) {
+            var data = JSON.parse(raw);
+            if (data && (data.theme === 'dark' || data.theme === 'light')) {
+              theme = data.theme;
+            }
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#14171A' : '#F6F3EC');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

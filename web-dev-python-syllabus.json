@@ -1,0 +1,97 @@
+{
+  "university": "G H Raisoni Skilltech University, Nagpur",
+  "program": "BCA (AI)",
+  "semester": 2,
+  "course": { "code": "SBCAI2TT203AMI", "name": "Web Development Using Python" },
+  "teaching_hours_per_week": { "theory": 2, "tutorial": 0, "practical": 0, "total": 2 },
+  "credits": 2,
+  "assessment": {
+    "theory_marks": { "TAE": 10, "CAE": 15, "ESE": 50 },
+    "practical_marks": { "internal": 0, "external": 0 },
+    "total_marks": 75,
+    "exam_duration_hours": 3
+  },
+  "course_objectives": [
+    "To introduce the fundamentals of web development using Python technologies and frameworks.",
+    "To develop skills in designing and developing dynamic web applications.",
+    "To provide knowledge of database connectivity, authentication, and API integration in web applications.",
+    "To enable students to deploy secure and responsive web applications using Python frameworks."
+  ],
+  "course_outcomes": [
+    { "id": "CO1", "text": "Understand the fundamentals of web technologies and Python programming for web development." },
+    { "id": "CO2", "text": "Develop dynamic web applications using Flask/Django frameworks." },
+    { "id": "CO3", "text": "Implement database connectivity and user authentication in web applications." },
+    { "id": "CO4", "text": "Deploy and manage secure web applications using modern development tools and practices." }
+  ],
+  "units": [
+    {
+      "unit": 1,
+      "title": "Introduction to Web Development and Python Basics",
+      "hours": 8,
+      "topics": [
+        "Introduction to Web Technologies",
+        "Client-Server Architecture",
+        "Basics of HTML, CSS, and JavaScript",
+        "Introduction to Python for Web Development",
+        "Python Environment Setup",
+        "Python Basics: Variables, Data Types, Operators, Control Statements",
+        "Functions and Modules",
+        "Introduction to Web Frameworks"
+      ]
+    },
+    {
+      "unit": 2,
+      "title": "Python Web Frameworks and Front-End Integration",
+      "hours": 8,
+      "topics": [
+        "Introduction to Flask/Django Framework",
+        "Creating Basic Web Applications",
+        "Routing and URL Mapping",
+        "Templates and Static Files",
+        "Form Handling and Validation",
+        "Front-End Integration with HTML, CSS, and Bootstrap",
+        "Session and Cookie Management"
+      ]
+    },
+    {
+      "unit": 3,
+      "title": "Database Connectivity and Dynamic Web Applications",
+      "hours": 8,
+      "topics": [
+        "Introduction to Databases in Web Applications",
+        "SQLite/MySQL Database Connectivity",
+        "CRUD Operations using Python",
+        "ORM Basics",
+        "User Authentication and Authorization",
+        "Building Dynamic Web Pages",
+        "REST API Basics and JSON Handling"
+      ]
+    },
+    {
+      "unit": 4,
+      "title": "Advanced Web Development and Deployment",
+      "hours": 8,
+      "topics": [
+        "Introduction to Web Security Concepts",
+        "Error Handling and Debugging",
+        "File Handling and Uploading",
+        "Deployment of Web Applications",
+        "Hosting and Cloud Basics",
+        "Version Control using Git and GitHub",
+        "Mini Projects and Case Studies using Python Web Applications"
+      ]
+    }
+  ],
+  "text_books": [
+    { "author": "Miguel Grinberg", "title": "Flask Web Development", "publisher": "O'Reilly Media" },
+    { "author": "William S. Vincent", "title": "Django for Beginners", "publisher": "WelcomeToCode Publications" },
+    { "author": "Eric Matthes", "title": "Python Crash Course", "publisher": "No Starch Press" },
+    { "author": "Robin Nixon", "title": "Learning PHP, MySQL & JavaScript with Python Concepts", "publisher": "O'Reilly Media" }
+  ],
+  "reference_books": [
+    { "author": "Al Sweigart", "title": "Automate the Boring Stuff with Python", "publisher": "No Starch Press" },
+    { "author": "Matt Makai", "title": "The Hitchhiker's Guide to Python", "publisher": "O'Reilly Media" },
+    { "author": "Dusty Phillips", "title": "Python 3 Object-Oriented Programming", "publisher": "Packt Publishing" },
+    { "author": "Antonio Melé", "title": "Django 4 By Example", "publisher": "Packt Publishing" }
+  ]
+}
