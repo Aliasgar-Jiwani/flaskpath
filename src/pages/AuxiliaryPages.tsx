@@ -167,8 +167,9 @@ export function ProgressPage({
     try {
       const filename = await generateProgressPdf(state);
       setPdfMsg(`Downloaded ${filename}.`);
-    } catch {
-      setPdfMsg('Could not generate the PDF. Please try again.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      setPdfMsg(`Could not generate the PDF: ${msg}`);
     } finally {
       setPdfBusy(false);
     }

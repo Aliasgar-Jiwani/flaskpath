@@ -1,3 +1,4 @@
+import { jsPDF } from 'jspdf';
 import { ALL_TICKET_STUBS, UNITS } from '../content/units';
 import type { AppState } from '../types/curriculum';
 
@@ -47,7 +48,6 @@ function formatDate(iso?: string): string {
 }
 
 export async function generateProgressPdf(state: AppState): Promise<string> {
-  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
   const totalTickets = ALL_TICKET_STUBS.length;
@@ -461,6 +461,14 @@ export async function generateProgressPdf(state: AppState): Promise<string> {
     .replace(/-+/g, '-')
     .slice(0, 32);
   const filename = `FlaskPath-Report-${slug || 'student'}.pdf`;
-  doc.save(filename);
+  const blob = doc.output('blob');
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return filename;
 }

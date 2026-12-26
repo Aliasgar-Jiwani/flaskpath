@@ -57,7 +57,7 @@ export function HomePage({ state }: HomePageProps) {
       <section className="unit-grid" aria-label="Course units">
         {UNITS.map((unit) => {
           const done = unit.tickets.filter((t) => state.tickets[t.id]?.completed).length;
-          const liveCount = unit.tickets.filter((t) => isTicketImplemented(t.id)).length;
+          const remaining = unit.tickets.length - done;
           const pct = Math.round((done / unit.tickets.length) * 100);
 
           return (
@@ -69,10 +69,10 @@ export function HomePage({ state }: HomePageProps) {
                     <span className="badge badge--ok">
                       <CheckCircle2 size={13} aria-hidden="true" /> Done
                     </span>
-                  ) : liveCount > 0 ? (
-                    <span className="badge badge--accent">{liveCount} live</span>
+                  ) : done > 0 ? (
+                    <span className="badge badge--accent">{remaining} left</span>
                   ) : (
-                    <span className="badge">{unit.hours} hrs</span>
+                    <span className="badge">{unit.tickets.length} tickets</span>
                   )}
                 </div>
 
