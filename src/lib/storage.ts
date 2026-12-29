@@ -24,6 +24,7 @@ export function createDefaultState(): AppState {
     tickets: {},
     studentName: '',
     rollNumber: '',
+    quizBest: {},
   };
 }
 
@@ -42,6 +43,8 @@ export function loadAppState(): AppState {
       tickets: parsed.tickets && typeof parsed.tickets === 'object' ? parsed.tickets : {},
       studentName: typeof parsed.studentName === 'string' ? parsed.studentName : '',
       rollNumber: typeof parsed.rollNumber === 'string' ? parsed.rollNumber : '',
+      playgroundCode: typeof parsed.playgroundCode === 'string' ? parsed.playgroundCode : undefined,
+      quizBest: parsed.quizBest && typeof parsed.quizBest === 'object' ? parsed.quizBest : {},
     };
   } catch {
     return createDefaultState();
@@ -89,7 +92,7 @@ export function exportProgressJson(state: AppState): string {
 export function parseImportedProgress(raw: string): AppState | null {
   try {
     const data = JSON.parse(raw) as Partial<AppState>;
-    if (!data || typeof data !== 'object' || typeof data.tickets !== 'object') {
+    if (!data || typeof data !== 'object' || typeof data.tickets !== 'object' || data.tickets === null) {
       return null;
     }
     return {
@@ -100,6 +103,8 @@ export function parseImportedProgress(raw: string): AppState | null {
       tickets: data.tickets ?? {},
       studentName: typeof data.studentName === 'string' ? data.studentName : '',
       rollNumber: typeof data.rollNumber === 'string' ? data.rollNumber : '',
+      playgroundCode: typeof data.playgroundCode === 'string' ? data.playgroundCode : undefined,
+      quizBest: data.quizBest && typeof data.quizBest === 'object' ? data.quizBest : {},
     };
   } catch {
     return null;

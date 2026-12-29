@@ -1,131 +1,121 @@
-import { ArrowLeft, BookOpen, Bug, CheckCircle2, ChevronRight, Circle, Clock } from 'lucide-react';
-import { getUnitById } from '../content/units';
-import { isTicketImplemented } from '../content';
+import { ArrowLeft, Bug } from 'lucide-react';
+import { StatusMark } from '../components/StatusMark';
+import { getTicketContent } from '../content';
+import { UNITS, getUnitById } from '../content/units';
+import { countPassed, ticketStatus } from '../lib/progress';
 import type { AppState } from '../types/curriculum';
 
-interface UnitPageProps {
-  unitId: string;
-  state: AppState;
+function plain(text: string): string {
+  return text.replace(/\*\*|`/g, '').replace(/^Bug Clinic!\s*/, '');
 }
 
-export function UnitPage({ unitId, state }: UnitPageProps) {
+export function UnitPage({ unitId, state }: { unitId: string; state: AppState }) {
   const unit = getUnitById(unitId);
 
   if (!unit) {
     return (
-      <main id="main-content" className="page-container">
-        <a href="#/" className="back-link">
-          <ArrowLeft size={16} aria-hidden="true" /> Back to Home
+      <main id="main-content" className="page" tabIndex={-1}>
+        <h1>That unit does not exist</h1>
+        <p className="lede">The course has four units. Pick one from your board.</p>
+        <a href="#/" className="btn btn-primary">
+          Go to your board
         </a>
-        <div className="notice-card">
-          <h1>Unit not found</h1>
-          <p className="muted" style={{ marginTop: '8px' }}>
-            Check the unit link and return to your learning path.
-          </p>
-        </div>
       </main>
     );
   }
 
-  const doneCount = unit.tickets.filter((t) => state.tickets[t.id]?.completed).length;
+  const done = countPassed(state, unit.tickets);
+  const next = unit.tickets.find((t) => ticketStatus(state, t.id) !== 'passed');
+  const index = UNITS.findIndex((u) => u.id === unit.id);
+  const prevUnit = UNITS[index - 1];
+  const nextUnit = UNITS[index + 1];
 
   return (
-    <main id="main-content" className="page-container">
+    <main id="main-content" className="page" tabIndex={-1}>
       <a href="#/" className="back-link">
-        <ArrowLeft size={16} aria-hidden="true" /> All units
+        <ArrowLeft size={17} aria-hidden="true" /> Your board
       </a>
 
-      <section className="notice-card notice-card--pinned">
-        <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-          <span className="section-label">
-            {unit.roman} · {unit.hours} teaching hours
-          </span>
-          <span className="badge">
-            {doneCount} / {unit.tickets.length} done
-          </span>
-        </div>
+      <header className="page-head">
+        <h1>
+          {unit.roman}: {unit.shortTitle}
+        </h1>
+        <p className="lede">{unit.description}</p>
+      </header>
 
-        <h1 style={{ marginTop: '6px' }}>{unit.title}</h1>
-        <p className="muted" style={{ marginTop: '8px' }}>
-          {unit.description}
-        </p>
+      <div className="unit-layout">
+        <section aria-labelledby="tickets-title">
+          <div className="section-head">
+            <h2 id="tickets-title">Tickets</h2>
+            <p className="muted">
+              {done} of {unit.tickets.length} passed
+            </p>
+          </div>
 
-        <h2 style={{ fontSize: 'var(--text-base)', marginTop: '16px' }}>Learning outcomes</h2>
-        <ul className="outcomes-list">
-          {unit.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
-          ))}
-        </ul>
+          <ol className="ticket-list">
+            {unit.tickets.map((ticket) => {
+              const status = ticketStatus(state, ticket.id);
+              const request = getTicketContent(ticket.id)?.request;
+              return (
+                <li key={ticket.id}>
+                  <a href={`#/ticket/${ticket.id}`} className={ticket.id === next?.id ? 'is-next' : ''}>
+                    <span className="ticket-num">{ticket.order}</span>
+                    <span className="ticket-main">
+                      <span className="ticket-title">{ticket.title}</span>
+                      {request && <span className="ticket-request">{plain(request)}</span>}
+                    </span>
+                    <span className="ticket-side">
+                      <StatusMark status={status} />
+                      {ticket.isBugClinic && (
+                        <span className="ticket-bug">
+                          <Bug size={15} aria-hidden="true" /> Bug clinic
+                        </span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
 
-        <div className="unit-actions-row">
-          <a href={`#/revise/${unit.id}`} className="btn">
-            <BookOpen size={16} aria-hidden="true" />
-            <span>Exam notes & quiz</span>
+        <aside className="unit-aside">
+          <h2>What you will be able to do</h2>
+          <ul className="plain-list">
+            {unit.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+          <p className="muted">
+            Syllabus title: {unit.title}, {unit.hours} teaching hours.
+          </p>
+          <div className="stack">
+            <a href={`#/revise/${unit.id}`} className="btn">
+              Exam notes and quiz
+            </a>
+            {unit.compareLink && (
+              <a href={`#/compare/${unit.compareLink.slug}`} className="btn">
+                {unit.compareLink.label}
+              </a>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      <nav className="pager" aria-label="Other units">
+        {prevUnit && (
+          <a href={`#/unit/${prevUnit.id}`}>
+            <span>Previous unit</span>
+            {prevUnit.roman}: {prevUnit.shortTitle}
           </a>
-          {unit.compareLink && (
-            <a href={`#/compare/${unit.compareLink.slug}`} className="btn">
-              <BookOpen size={16} aria-hidden="true" />
-              <span>{unit.compareLink.label}</span>
-            </a>
-          )}
-        </div>
-      </section>
-
-      <div className="section-heading-row">
-        <h2>Tickets</h2>
-        <span className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-          Direct links work for sharing
-        </span>
-      </div>
-
-      <div className="ticket-list" role="list">
-        {unit.tickets.map((ticket) => {
-          const live = isTicketImplemented(ticket.id);
-          const progress = state.tickets[ticket.id];
-          const done = Boolean(progress?.completed);
-          const started = Boolean(progress?.code && !done);
-
-          return (
-            <a
-              key={ticket.id}
-              href={`#/ticket/${ticket.id}`}
-              role="listitem"
-              className={`ticket-row ${live ? '' : 'ticket-row--planned'}`}
-            >
-              <div className="ticket-row-main">
-                <span className="ticket-num">{ticket.order}</span>
-                <div style={{ minWidth: 0 }}>
-                  <div className="ticket-row-title">{ticket.title}</div>
-                  <div className="ticket-row-sub">
-                    <span>{ticket.id}</span>
-                    {ticket.isBugClinic && (
-                      <span className="badge badge--warn">
-                        <Bug size={12} aria-hidden="true" /> Bug clinic
-                      </span>
-                    )}
-                    {done ? (
-                      <span className="badge badge--ok">
-                        <CheckCircle2 size={12} aria-hidden="true" /> Completed
-                      </span>
-                    ) : started ? (
-                      <span className="badge badge--accent">
-                        <Circle size={10} fill="currentColor" aria-hidden="true" /> In progress
-                      </span>
-                    ) : live ? (
-                      <span className="badge">Ready</span>
-                    ) : (
-                      <span className="badge">
-                        <Clock size={12} aria-hidden="true" /> Next step
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} aria-hidden="true" />
-            </a>
-          );
-        })}
-      </div>
+        )}
+        {nextUnit && (
+          <a href={`#/unit/${nextUnit.id}`} className="pager-next">
+            <span>Next unit</span>
+            {nextUnit.roman}: {nextUnit.shortTitle}
+          </a>
+        )}
+      </nav>
     </main>
   );
 }

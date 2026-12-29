@@ -1,122 +1,187 @@
-import { ArrowRight, CheckCircle2, Code2, FileCheck2, HelpCircle, Play } from 'lucide-react';
-import { ALL_TICKET_STUBS, UNITS } from '../content/units';
-import { isTicketImplemented } from '../content';
+import { useEffect, useState } from 'react';
+import { Bug, Check } from 'lucide-react';
+import { RichText } from '../components/RichText';
+import { getTicketContent } from '../content';
+import { UNITS } from '../content/units';
+import {
+  STATUS_LABEL,
+  TOTAL_TICKETS,
+  clearJustPassed,
+  countPassed,
+  getNextTicket,
+  getUnitOf,
+  readJustPassed,
+  ticketStatus,
+} from '../lib/progress';
 import type { AppState } from '../types/curriculum';
 
-interface HomePageProps {
-  state: AppState;
-}
+export function HomePage({ state }: { state: AppState }) {
+  const passed = countPassed(state);
+  const next = getNextTicket(state);
+  const nextUnit = next ? getUnitOf(next) : undefined;
+  const nextContent = next ? getTicketContent(next.id) : undefined;
+  const resuming = next ? ticketStatus(state, next.id) === 'started' : false;
+  const isNewStudent = passed === 0 && !resuming;
+  const firstName = state.studentName.trim().split(/\s+/)[0];
 
-export function HomePage({ state }: HomePageProps) {
-  const totalTickets = ALL_TICKET_STUBS.length;
-  const completedCount = ALL_TICKET_STUBS.filter((t) => state.tickets[t.id]?.completed).length;
-
-  const targetTicket =
-    ALL_TICKET_STUBS.find((t) => t.id === state.lastTicketId && isTicketImplemented(t.id)) ??
-    ALL_TICKET_STUBS.find((t) => isTicketImplemented(t.id)) ??
-    ALL_TICKET_STUBS[0];
-
-  const targetUnit = UNITS.find((u) => u.id === targetTicket.unitId);
-  const isResuming = Boolean(state.tickets[targetTicket.id]?.code);
+  const [justPassed] = useState(readJustPassed);
+  useEffect(() => {
+    clearJustPassed();
+  }, []);
 
   return (
-    <main id="main-content" className="page-container">
-      <section className="home-hero">
-        <h1>Build a college notice board, one step at a time.</h1>
-        <p className="home-subtitle">
-          Start with simple HTML, CSS, JavaScript, and Python basics in Unit I — then move into Flask, SQLite, security, and deployment. Nothing to install, and your progress stays saved here.
-        </p>
-
-        <div className="notice-card continue-card">
-          <div className="continue-meta">
-            <span className="section-label">
-              {isResuming ? 'Continue where you left off' : 'Start here'} · {targetUnit?.roman} · Ticket {targetTicket.order}
-            </span>
-            <h2 style={{ fontSize: 'var(--text-xl)' }}>{targetTicket.title}</h2>
-            <p className="muted" style={{ fontSize: 'var(--text-sm)' }}>
-              {completedCount === 0
-                ? 'Python only downloads when you press Run. Lessons load fast even on slow data.'
-                : `${completedCount} of ${totalTickets} tickets completed`}
-            </p>
-          </div>
-          <a href={`#/ticket/${targetTicket.id}`} className="btn btn-primary" style={{ minHeight: '48px' }}>
-            <Play size={18} aria-hidden="true" />
-            <span>{isResuming ? 'Continue' : 'Open ticket'}</span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </a>
+    <main id="main-content" className="page" tabIndex={-1}>
+      <section className="hero">
+        <div className="hero-text">
+          {isNewStudent ? (
+            <>
+              <h1>Build a college notice board, one ticket at a time</h1>
+              <p>
+                Learn HTML, Python, Flask and SQLite by answering real requests in your browser. There is nothing to
+                install, and your work stays saved on this device.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>
+                {!next ? (
+                  `All ${TOTAL_TICKETS} notices are up`
+                ) : passed === 0 ? (
+                  'Your first notice is waiting'
+                ) : (
+                  <>
+                    <span className="nowrap">
+                      {passed} {passed === 1 ? 'notice' : 'notices'} up,
+                    </span>{' '}
+                    <span className="nowrap">{TOTAL_TICKETS - passed} to go</span>
+                  </>
+                )}
+              </h1>
+              <p>
+                {firstName ? `Welcome back, ${firstName}. ` : 'Welcome back. '}
+                {next
+                  ? resuming
+                    ? 'Your code is saved where you left it.'
+                    : 'The next request from the college is ready.'
+                  : 'Download your report and show your teacher.'}
+              </p>
+            </>
+          )}
         </div>
+
+        {next && nextUnit ? (
+          <article className="notice notice--hero">
+            <p className="notice-where">
+              {nextUnit.roman}, ticket {next.order} of {nextUnit.tickets.length}
+            </p>
+            <h2>{next.title}</h2>
+            {nextContent && (
+              <p className="notice-request">
+                <RichText text={nextContent.request.replace(/^Bug Clinic!\s*/, '')} />
+              </p>
+            )}
+            <a href={`#/ticket/${next.id}`} className="btn btn-primary btn-large">
+              {resuming ? 'Continue ticket' : isNewStudent ? 'Start the first ticket' : 'Start this ticket'}
+            </a>
+          </article>
+        ) : (
+          <article className="notice notice--hero">
+            <h2>Your board is full</h2>
+            <p className="notice-request">Every ticket has passed. Your report lists each one with its date.</p>
+            <a href="#/progress" className="btn btn-primary btn-large">
+              Get your report
+            </a>
+          </article>
+        )}
       </section>
 
-      <div className="section-heading-row">
-        <h2>Your path</h2>
-        <span className="muted" style={{ fontSize: 'var(--text-sm)', fontWeight: 600 }}>
-          {completedCount} / {totalTickets} done
-        </span>
-      </div>
+      <section className="board" aria-labelledby="board-title">
+        <div className="board-head">
+          <h2 id="board-title">Your board</h2>
+          <p>
+            {passed === 0
+              ? 'Each ticket you pass pins a notice here.'
+              : `${passed} of ${TOTAL_TICKETS} notices pinned`}
+          </p>
+        </div>
 
-      <section className="unit-grid" aria-label="Course units">
         {UNITS.map((unit) => {
-          const done = unit.tickets.filter((t) => state.tickets[t.id]?.completed).length;
-          const remaining = unit.tickets.length - done;
-          const pct = Math.round((done / unit.tickets.length) * 100);
-
+          const done = countPassed(state, unit.tickets);
           return (
-            <a key={unit.id} href={`#/unit/${unit.id}`} className="notice-card-link">
-              <article className="notice-card notice-card--pinned">
-                <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-                  <span className="section-label">{unit.roman}</span>
-                  {done === unit.tickets.length ? (
-                    <span className="badge badge--ok">
-                      <CheckCircle2 size={13} aria-hidden="true" /> Done
-                    </span>
-                  ) : done > 0 ? (
-                    <span className="badge badge--accent">{remaining} left</span>
-                  ) : (
-                    <span className="badge">{unit.tickets.length} tickets</span>
-                  )}
-                </div>
-
-                <h3 className="unit-card-title">{unit.title}</h3>
-                <p className="unit-card-desc">{unit.description}</p>
-
-                <div className="unit-card-footer">
-                  <div
-                    className="progress-track"
-                    role="progressbar"
-                    aria-valuenow={done}
-                    aria-valuemin={0}
-                    aria-valuemax={unit.tickets.length}
-                    aria-label={`${unit.roman} progress`}
-                  >
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="progress-meta">
-                    <span>
-                      {done} / {unit.tickets.length} tickets
-                    </span>
-                    <span>{unit.hours} teaching hrs</span>
-                  </div>
-                </div>
-              </article>
-            </a>
+            <div key={unit.id} className="board-row">
+              <div className="board-unit">
+                <h3>
+                  <a href={`#/unit/${unit.id}`}>
+                    <span>{unit.roman}</span>
+                    {unit.shortTitle}
+                  </a>
+                </h3>
+                <p>
+                  {done} of {unit.tickets.length} passed
+                </p>
+              </div>
+              <ol className="slips">
+                {unit.tickets.map((ticket) => {
+                  const status = ticketStatus(state, ticket.id);
+                  const isNext = ticket.id === next?.id;
+                  const classes = [
+                    'slip',
+                    `slip--${status}`,
+                    isNext ? 'slip--next' : '',
+                    ticket.id === justPassed ? 'slip--pinning' : '',
+                  ];
+                  return (
+                    <li key={ticket.id}>
+                      <a
+                        href={`#/ticket/${ticket.id}`}
+                        className={classes.join(' ')}
+                        title={ticket.title}
+                        aria-label={`Ticket ${ticket.order}: ${ticket.title}. ${isNext ? 'Up next' : STATUS_LABEL[status]}${ticket.isBugClinic ? ', bug clinic' : ''}`}
+                      >
+                        <span className="slip-num">
+                          {ticket.order}
+                          {status === 'passed' ? (
+                            <Check size={16} strokeWidth={3} aria-hidden="true" />
+                          ) : ticket.isBugClinic ? (
+                            <Bug size={15} aria-hidden="true" />
+                          ) : null}
+                        </span>
+                        <span className="slip-title">{ticket.title}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           );
         })}
       </section>
 
-      <nav className="quick-links-row" aria-label="Quick tools">
-        <a href="#/playground" className="quick-link-tile">
-          <Code2 size={20} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-          <span>Playground</span>
-        </a>
-        <a href="#/progress" className="quick-link-tile">
-          <FileCheck2 size={20} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-          <span>Progress</span>
-        </a>
-        <a href="#/help" className="quick-link-tile">
-          <HelpCircle size={20} style={{ color: 'var(--accent)' }} aria-hidden="true" />
-          <span>Help</span>
-        </a>
-      </nav>
+      <section className="revise-strip" aria-labelledby="revise-title">
+        <div>
+          <h2 id="revise-title">Revise for the exam</h2>
+          <p className="muted">Short notes, likely questions and an eight-question quiz for each unit.</p>
+        </div>
+        <ul>
+          {UNITS.map((unit) => {
+            const best = state.quizBest[unit.id];
+            return (
+              <li key={unit.id}>
+                <a href={`#/revise/${unit.id}`}>
+                  <strong>{unit.roman}</strong>
+                  <span>
+                    {best === undefined ? unit.shortTitle : `Best score ${best} of ${unit.tickets.length}`}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="muted">
+          Syllabus reading: <a href="#/compare/django">Django vs Flask</a> and{' '}
+          <a href="#/compare/mysql">MySQL vs SQLite</a>
+        </p>
+      </section>
     </main>
   );
 }

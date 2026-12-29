@@ -27,6 +27,8 @@ export interface TicketCheckSpec {
 export interface FlowDiagramSpec {
   /** Include the Database step (used from Unit III onward). */
   includeDatabase?: boolean;
+  /** Step names shown under each stop. Defaults to Browser, Route, Function, (Database), Template, Browser. */
+  nodes?: string[];
   captions: string[];
 }
 
@@ -155,4 +157,8 @@ export interface AppState {
   tickets: Record<string, TicketProgress>;
   studentName: string;
   rollNumber: string;
+  /** The student's own playground code, kept between visits. */
+  playgroundCode?: string;
+  /** Best revision quiz score per unit. */
+  quizBest: Partial<Record<UnitId, number>>;
 }

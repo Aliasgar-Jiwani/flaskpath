@@ -1,108 +1,167 @@
-/* FlaskPath Design Tokens — Push-Pin Terracotta & Warm Paper */
+/* FlaskPath design tokens
+   A college notice board: green felt, white paper, stamp-pad ink, brass-yellow pins. */
+
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('../assets/fonts/anek-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
 
   /* Surfaces */
-  --bg: #f6f3ec;
+  --bg: #eaefed;
   --surface: #ffffff;
-  --surface-alt: #ece7dc;
-  --surface-elevated: #ffffff;
-  --pin-head: #b43418;
-  --pin-shadow: rgba(30, 36, 33, 0.28);
+  --surface-alt: #eef2f1;
+  --surface-sunk: #dfe6e3;
 
-  /* Borders */
-  --border: #d6cfc0;
-  --border-ui: #716b60;
+  /* The board */
+  --felt: #1d4b3d;
+  --felt-deep: #163c31;
+  --felt-line: rgba(255, 255, 255, 0.34);
+  --on-felt: #ffffff;
+  --on-felt-muted: #c3d8d0;
+  --frame: #b9c4c0;
+  --frame-edge: #8e9c97;
+  --paper: #ffffff;
+  --paper-text: #15211d;
+  --paper-muted: #4a5954;
+  --pin: #f3b431;
+  --pin-shade: #a87208;
 
-  /* Text */
-  --text: #1e2421;
-  --text-muted: #525852;
+  /* Lines and text */
+  --border: #cfd8d5;
+  --border-ui: #6b7a75;
+  --text: #15211d;
+  --text-muted: #4a5954;
 
-  /* Single Brand Accent — Push-Pin Terracotta */
-  --accent: #b43418;
-  --accent-hover: #962912;
-  --accent-soft: #f9ebe7;
+  /* Accent: stamp-pad ink */
+  --accent: #3b3da8;
+  --accent-hover: #2c2e86;
+  --accent-soft: #e8e9f8;
   --on-accent: #ffffff;
 
-  /* Semantic Status (always paired with icon + text) */
-  --ok: #166534;
-  --ok-bg: #eaf5ee;
-  --ok-border: #86c7a0;
-  --warn: #92400e;
-  --warn-bg: #fdf4e3;
-  --warn-border: #e5be73;
-  --err: #991b1b;
-  --err-bg: #fceaea;
-  --err-border: #e39c9c;
+  /* Status, always shown with an icon and words */
+  --ok: #17663f;
+  --ok-bg: #e4f3ea;
+  --ok-border: #8cc5a4;
+  --warn: #7d4a00;
+  --warn-bg: #fff3d9;
+  --warn-border: #e2bb67;
+  --err: #a31d2b;
+  --err-bg: #fcebec;
+  --err-border: #e2a0a6;
 
-  /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Code */
+  --code-bg: #ffffff;
+  --code-gutter: #f4f7f6;
+  --code-line: #f1f4f8;
+  --code-sel: #cfd2f3;
+  --syn-keyword: #6a2fa3;
+  --syn-string: #17663f;
+  --syn-number: #9c4500;
+  --syn-comment: #5c6b66;
+  --syn-func: #1f4f9e;
+  --syn-tag: #a31d2b;
+  --syn-attr: #7d4a00;
+
+  /* Type */
+  --font-sans: 'Anek Latin', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.5rem;
+  --code-size: 0.875rem;
 
-  --text-xs: 0.8125rem;   /* 13px — badges / meta only */
-  --text-sm: 0.9375rem;   /* 15px — compact UI labels */
-  --text-base: 1rem;      /* 16px — minimum body text */
-  --text-lg: 1.125rem;    /* 18px */
-  --text-xl: 1.375rem;    /* 22px */
-  --text-2xl: 1.75rem;    /* 28px */
-  --code-size: 0.9375rem; /* 15px desktop; bumped to 16px on mobile */
+  /* Size */
+  --tap-min: 2.75rem;
+  --header-h: 3.5rem;
+  --bottom-tabs-h: 3.625rem;
+  --radius-paper: 2px;
+  --radius: 8px;
+  --page: 72rem;
 
-  /* Spacing & Sizing */
-  --tap-min: 44px;
-  --header-h: 56px;
-  --bottom-tabs-h: 58px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --shadow-paper: 0 1px 1px rgba(6, 24, 18, 0.35), 0 6px 14px -6px rgba(6, 24, 18, 0.55);
+  --shadow-sheet: 0 -6px 30px rgba(10, 25, 20, 0.28);
+}
 
-  /* Elevation (restrained paper feel) */
-  --shadow-card: 0 1px 2px rgba(30, 36, 33, 0.06), 0 4px 12px rgba(30, 36, 33, 0.04);
-  --shadow-card-hover: 0 2px 4px rgba(30, 36, 33, 0.09), 0 8px 18px rgba(30, 36, 33, 0.07);
-  --shadow-sheet: 0 -4px 24px rgba(30, 36, 33, 0.16);
+@media (min-width: 768px) {
+  :root {
+    --text-3xl: 3.5rem;
+  }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #14171a;
-  --surface: #1d2226;
-  --surface-alt: #252c31;
-  --surface-elevated: #23292e;
-  --pin-head: #f07c5e;
-  --pin-shadow: rgba(0, 0, 0, 0.55);
+  --bg: #131d1a;
+  --surface: #1b2724;
+  --surface-alt: #22302c;
+  --surface-sunk: #2b3a36;
 
-  --border: #323a41;
-  --border-ui: #6c767e;
+  --felt: #17392f;
+  --felt-deep: #112c24;
+  --felt-line: rgba(255, 255, 255, 0.3);
+  --on-felt: #f0f5f3;
+  --on-felt-muted: #a9c2b9;
+  --frame: #3f4e49;
+  --frame-edge: #58685f;
+  --paper: #e6ebe9;
+  --paper-text: #15211d;
+  --paper-muted: #45534e;
 
-  --text: #eceae4;
-  --text-muted: #a8b0b5;
+  --border: #33443f;
+  --border-ui: #7e908a;
+  --text: #e9efed;
+  --text-muted: #aebcb7;
 
-  --accent: #f07c5e;
-  --accent-hover: #f5947a;
-  --accent-soft: #31201b;
-  --on-accent: #1a0b07;
+  --accent: #b1b5ff;
+  --accent-hover: #c9ccff;
+  --accent-soft: #2b2f57;
+  --on-accent: #14163d;
 
-  --ok: #4ade80;
-  --ok-bg: #16291e;
-  --ok-border: #2c6e44;
-  --warn: #fbbf24;
-  --warn-bg: #2e2412;
-  --warn-border: #7a5b1e;
-  --err: #f87171;
-  --err-bg: #321a1a;
-  --err-border: #7f2d2d;
+  --ok: #7ed3a2;
+  --ok-bg: #183428;
+  --ok-border: #356b50;
+  --warn: #f3c161;
+  --warn-bg: #362b13;
+  --warn-border: #7a602a;
+  --err: #ff9aa2;
+  --err-bg: #3c1e22;
+  --err-border: #83404a;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.25);
-  --shadow-card-hover: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 22px rgba(0, 0, 0, 0.35);
-  --shadow-sheet: 0 -6px 28px rgba(0, 0, 0, 0.55);
+  --code-bg: #18221f;
+  --code-gutter: #151e1b;
+  --code-line: #202c28;
+  --code-sel: #3a3f77;
+  --syn-keyword: #d0aefc;
+  --syn-string: #8ed8ab;
+  --syn-number: #f4b27a;
+  --syn-comment: #8fa19a;
+  --syn-func: #96bdff;
+  --syn-tag: #ff9aa2;
+  --syn-attr: #f3c161;
+
+  --shadow-paper: 0 1px 1px rgba(0, 0, 0, 0.5), 0 6px 14px -6px rgba(0, 0, 0, 0.7);
+  --shadow-sheet: 0 -6px 30px rgba(0, 0, 0, 0.6);
 }
 
-/* Classroom projector Presentation Mode */
+/* Classroom projector: every size is in rem, so one change scales the whole page. */
 :root[data-present='true'] {
-  --text-base: 1.1875rem; /* 19px */
-  --text-lg: 1.375rem;    /* 22px */
-  --text-xl: 1.625rem;    /* 26px */
-  --text-2xl: 2.0625rem;  /* 33px */
-  --code-size: 1.125rem;  /* 18px */
+  font-size: 125%;
 }

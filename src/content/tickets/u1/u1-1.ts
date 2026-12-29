@@ -23,6 +23,7 @@ status_ok = 200      # server says: here it is!
 print(client, "sends", method, "-> server replies", status_ok)`,
     flow: {
       includeDatabase: false,
+      nodes: ['You', 'Request', 'Server', 'Response', 'Page'],
       captions: [
         '1. Student types the notice board link in their browser (client).',
         '2. Browser sends a simple GET request for `/`.',

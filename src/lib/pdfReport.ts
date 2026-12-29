@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { ALL_TICKET_STUBS, UNITS } from '../content/units';
+import { ticketStatus } from './progress';
 import type { AppState } from '../types/curriculum';
 
 const PAGE_W = 210;
@@ -9,16 +10,16 @@ const CONTENT_W = PAGE_W - MARGIN * 2; // 180mm
 const FOOTER_Y = PAGE_H - 10;
 const MAX_Y = PAGE_H - 18;
 
-const COLOR_ACCENT: [number, number, number] = [180, 52, 24]; // #B43418
-const COLOR_TEXT: [number, number, number] = [30, 36, 33]; // #1E2421
-const COLOR_MUTED: [number, number, number] = [82, 88, 82]; // #525852
-const COLOR_PAPER: [number, number, number] = [246, 243, 236]; // #F6F3EC
-const COLOR_BORDER: [number, number, number] = [214, 207, 192]; // #D6CFC0
-const COLOR_ALT_ROW: [number, number, number] = [250, 248, 244];
-const COLOR_OK: [number, number, number] = [22, 101, 52]; // #166534
-const COLOR_OK_BG: [number, number, number] = [234, 245, 238];
-const COLOR_WARN: [number, number, number] = [146, 64, 14]; // #92400E
-const COLOR_WARN_BG: [number, number, number] = [253, 244, 227];
+const COLOR_ACCENT: [number, number, number] = [59, 61, 168]; // #3B3DA8
+const COLOR_TEXT: [number, number, number] = [21, 33, 29]; // #15211D
+const COLOR_MUTED: [number, number, number] = [74, 89, 84]; // #4A5954
+const COLOR_PAPER: [number, number, number] = [238, 242, 241]; // #EEF2F1
+const COLOR_BORDER: [number, number, number] = [207, 216, 213]; // #CFD8D5
+const COLOR_ALT_ROW: [number, number, number] = [247, 249, 248];
+const COLOR_OK: [number, number, number] = [23, 102, 63]; // #17663F
+const COLOR_OK_BG: [number, number, number] = [228, 243, 234];
+const COLOR_WARN: [number, number, number] = [125, 74, 0]; // #7D4A00
+const COLOR_WARN_BG: [number, number, number] = [255, 243, 217];
 
 function safePdfText(value: string): string {
   // Keep text strictly within printable WinAnsi / ASCII so PDF viewers never show garbled glyphs
@@ -175,7 +176,7 @@ export async function generateProgressPdf(state: AppState): Promise<string> {
   const barX = midX + 5;
   const barY = y + 16;
   const barW = 63;
-  doc.setFillColor(224, 218, 206);
+  doc.setFillColor(223, 230, 227);
   doc.roundedRect(barX, barY, barW, 3.8, 1.8, 1.8, 'F');
   if (overallPct > 0) {
     doc.setFillColor(...COLOR_ACCENT);
@@ -266,7 +267,7 @@ export async function generateProgressPdf(state: AppState): Promise<string> {
 
     // Mini bar + percentage
     const miniX = sumCols.bar + 1;
-    doc.setFillColor(224, 218, 206);
+    doc.setFillColor(223, 230, 227);
     doc.roundedRect(miniX, y + 3, 15, 2.8, 1.2, 1.2, 'F');
     if (pct > 0) {
       doc.setFillColor(...(done === total ? COLOR_OK : COLOR_ACCENT));
@@ -338,7 +339,7 @@ export async function generateProgressPdf(state: AppState): Promise<string> {
       ensureSpace(7.5, true);
       const prog = state.tickets[ticket.id];
       const isDone = Boolean(prog?.completed);
-      const isStarted = Boolean(!isDone && prog?.code);
+      const isStarted = ticketStatus(state, ticket.id) === 'started';
       const rowH = 7;
 
       if (idx % 2 === 1) {

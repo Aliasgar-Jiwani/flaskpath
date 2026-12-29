@@ -20,13 +20,14 @@
     "@codemirror/lang-sql": "^6.8.0",
     "@codemirror/language": "^6.11.0",
     "@codemirror/state": "^6.5.2",
-    "@codemirror/theme-one-dark": "^6.1.2",
     "@codemirror/view": "^6.36.5",
+    "@lezer/highlight": "^1.2.5",
     "codemirror": "^6.0.1",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.487.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "style-mod": "^4.1.5"
   },
   "devDependencies": {
     "@types/react": "^19.0.10",

@@ -25,6 +25,7 @@ export const u2_7: TicketContent = {
 </div>`,
     flow: {
       includeDatabase: false,
+      nodes: ['Server', 'Viewport', 'Phone', 'Laptop', 'Reader'],
       captions: [
         '1. Flask serves the rendered `templates/grid.html` page.',
         '2. Browser reads the `<meta name="viewport">` width.',

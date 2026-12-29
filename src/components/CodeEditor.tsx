@@ -1,109 +1,97 @@
 import { useEffect, useRef } from 'react';
-import { EditorState, Compartment } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
+import { Annotation, Compartment, EditorState, StateEffect, StateField } from '@codemirror/state';
+import {
+  Decoration,
+  EditorView,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+  type DecorationSet,
+} from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { indentOnInput, bracketMatching, syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
-import { python } from '@codemirror/lang-python';
-import { html } from '@codemirror/lang-html';
-import { css } from '@codemirror/lang-css';
-import { javascript } from '@codemirror/lang-javascript';
-import { sql } from '@codemirror/lang-sql';
-import { oneDark } from '@codemirror/theme-one-dark';
+import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
-import type { CodeLanguage, ThemeMode } from '../types/curriculum';
+import { flaskPathHighlight, languageSupport } from '../lib/highlight';
+import type { CodeLanguage } from '../types/curriculum';
 
 const EXTRA_KEYS = ['Tab', '(', ')', '[', ']', '{', '}', ':', "'", '"', '=', '_', '<', '>'];
 
 interface CodeEditorProps {
   value: string;
   language: CodeLanguage;
-  theme: ThemeMode;
-  onChange: (next: string) => void;
+  onChange?: (next: string) => void;
   onRunShortcut?: () => void;
   showExtraKeys?: boolean;
   lineWrap?: boolean;
+  readOnly?: boolean;
+  label?: string;
+  /** Line to mark as the source of the last error. */
+  errorLine?: number;
+  /** Bump this number to scroll to `errorLine` and put the cursor there. */
+  jumpToken?: number;
 }
 
-function getLangExtension(language: CodeLanguage) {
-  switch (language) {
-    case 'html':
-      return html();
-    case 'css':
-      return css();
-    case 'javascript':
-      return javascript();
-    case 'sql':
-      return sql();
-    default:
-      return python();
-  }
-}
+/** Marks edits that come from the app (reset, solution) so they are not reported as typing. */
+const fromApp = Annotation.define<boolean>();
 
-const lightBaseTheme = EditorView.theme(
-  {
-    '&': {
-      backgroundColor: '#FFFFFF',
-      color: '#1E2421',
-    },
-    '.cm-gutters': {
-      backgroundColor: '#F6F3EC',
-      color: '#6B675E',
-      borderRight: '1px solid #D6CFC0',
-    },
-    '.cm-activeLine': {
-      backgroundColor: '#FAF7F2',
-    },
-    '.cm-activeLineGutter': {
-      backgroundColor: '#ECE7DC',
-      color: '#1E2421',
-    },
-    '.cm-content': {
-      caretColor: '#B43418',
-    },
-    '&.cm-focused .cm-cursor': {
-      borderLeftColor: '#B43418',
-      borderLeftWidth: '2px',
-    },
+const setErrorLine = StateEffect.define<number | null>();
+const errorLineMark = Decoration.line({ class: 'cm-errorLine' });
+const errorLineField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    let next = tr.docChanged ? Decoration.none : marks;
+    for (const effect of tr.effects) {
+      if (!effect.is(setErrorLine)) continue;
+      next =
+        effect.value && effect.value <= tr.state.doc.lines
+          ? Decoration.set([errorLineMark.range(tr.state.doc.line(effect.value).from)])
+          : Decoration.none;
+    }
+    return next;
   },
-  { dark: false },
-);
+  provide: (field) => EditorView.decorations.from(field),
+});
 
-const darkBaseTheme = EditorView.theme(
-  {
-    '&': {
-      backgroundColor: '#191D21',
-      color: '#ECEAE4',
-    },
-    '.cm-gutters': {
-      backgroundColor: '#14171A',
-      color: '#889299',
-      borderRight: '1px solid #2A3137',
-    },
-    '.cm-activeLine': {
-      backgroundColor: '#21272C',
-    },
-    '.cm-activeLineGutter': {
-      backgroundColor: '#252C31',
-      color: '#ECEAE4',
-    },
+const editorTheme = EditorView.theme({
+  '&': { backgroundColor: 'var(--code-bg)', color: 'var(--text)' },
+  '.cm-gutters': {
+    backgroundColor: 'var(--code-gutter)',
+    color: 'var(--text-muted)',
+    borderRight: '1px solid var(--border)',
   },
-  { dark: true },
-);
+  '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--accent) 7%, transparent)' },
+  '.cm-activeLineGutter': { backgroundColor: 'var(--surface-sunk)', color: 'var(--text)' },
+  '.cm-content': { caretColor: 'var(--accent)' },
+  '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection':
+    { backgroundColor: 'var(--code-sel)' },
+  '&.cm-focused .cm-matchingBracket': {
+    backgroundColor: 'var(--accent-soft)',
+    outline: '1px solid var(--accent)',
+  },
+  '.cm-errorLine': {
+    backgroundColor: 'var(--err-bg)',
+    boxShadow: 'inset 3px 0 0 var(--err)',
+  },
+});
 
 export function CodeEditor({
   value,
   language,
-  theme,
   onChange,
   onRunShortcut,
   showExtraKeys,
   lineWrap = true,
+  readOnly = false,
+  label = 'Code editor',
+  errorLine,
+  jumpToken = 0,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRunShortcut);
-  const themeCompartment = useRef(new Compartment());
   const langCompartment = useRef(new Compartment());
   const wrapCompartment = useRef(new Compartment());
 
@@ -113,21 +101,16 @@ export function CodeEditor({
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const themeExtensions =
-      theme === 'dark'
-        ? [oneDark, darkBaseTheme]
-        : [syntaxHighlighting(defaultHighlightStyle, { fallback: true }), lightBaseTheme];
-
     const state = EditorState.create({
       doc: value,
       extensions: [
         lineNumbers(),
-        highlightActiveLine(),
-        highlightActiveLineGutter(),
+        readOnly ? [EditorState.readOnly.of(true)] : [highlightActiveLine(), highlightActiveLineGutter()],
         history(),
         indentOnInput(),
         bracketMatching(),
         closeBrackets(),
+        // Runs before the default keymap, which would otherwise insert a blank line.
         keymap.of([
           {
             key: 'Mod-Enter',
@@ -142,16 +125,19 @@ export function CodeEditor({
           ...historyKeymap,
         ]),
         EditorState.tabSize.of(4),
-        langCompartment.current.of(getLangExtension(language)),
-        themeCompartment.current.of(themeExtensions),
+        indentUnit.of(language === 'python' ? '    ' : '  '),
+        syntaxHighlighting(flaskPathHighlight),
+        editorTheme,
+        errorLineField,
+        langCompartment.current.of(languageSupport(language)),
         wrapCompartment.current.of(lineWrap ? EditorView.lineWrapping : []),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString());
+          if (update.docChanged && !update.transactions.some((tr) => tr.annotation(fromApp))) {
+            onChangeRef.current?.(update.state.doc.toString());
           }
         }),
         EditorView.contentAttributes.of({
-          'aria-label': 'Code editor',
+          'aria-label': label,
           autocapitalize: 'off',
           autocorrect: 'off',
           spellcheck: 'false',
@@ -166,11 +152,11 @@ export function CodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Intentionally initialize once per mount
+    // Created once per mount. Callers pass a `key` when the file changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync external value changes (e.g., Reset or Load Solution or Ticket change)
+  // Bring in changes made outside the editor, such as Reset or the solution.
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
@@ -178,40 +164,39 @@ export function CodeEditor({
     if (current !== value) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
+        annotations: fromApp.of(true),
       });
     }
   }, [value]);
 
-  // Sync theme changes dynamically
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    const themeExtensions =
-      theme === 'dark'
-        ? [oneDark, darkBaseTheme]
-        : [syntaxHighlighting(defaultHighlightStyle, { fallback: true }), lightBaseTheme];
-    view.dispatch({
-      effects: themeCompartment.current.reconfigure(themeExtensions),
-    });
-  }, [theme]);
-
-  // Sync language changes dynamically
-  useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    view.dispatch({
-      effects: langCompartment.current.reconfigure(getLangExtension(language)),
+    viewRef.current?.dispatch({
+      effects: langCompartment.current.reconfigure(languageSupport(language)),
     });
   }, [language]);
 
-  // Sync line wrap changes dynamically
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view) return;
-    view.dispatch({
+    viewRef.current?.dispatch({
       effects: wrapCompartment.current.reconfigure(lineWrap ? EditorView.lineWrapping : []),
     });
   }, [lineWrap]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: setErrorLine.of(errorLine ?? null) });
+  }, [errorLine]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !jumpToken || !errorLine || errorLine > view.state.doc.lines) return;
+    const line = view.state.doc.line(errorLine);
+    view.dispatch({
+      selection: { anchor: line.to },
+      effects: EditorView.scrollIntoView(line.from, { y: 'center' }),
+    });
+    view.focus();
+    // Only an explicit jump should move the cursor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jumpToken]);
 
   const insertToken = (token: string) => {
     const view = viewRef.current;
@@ -228,27 +213,29 @@ export function CodeEditor({
   return (
     <div className="editor-wrapper">
       <div className="editor-host" ref={containerRef} />
-      <div
-        className={`extra-keys-row ${showExtraKeys ? 'is-force-shown' : ''}`}
-        role="toolbar"
-        aria-label="Coding symbols"
-      >
-        {EXTRA_KEYS.map((keyLabel) => (
-          <button
-            key={keyLabel}
-            type="button"
-            className="extra-key-btn"
-            onMouseDown={(e) => {
-              // Keep focus inside CodeMirror on desktop/Android
-              e.preventDefault();
-            }}
-            onClick={() => insertToken(keyLabel)}
-            aria-label={keyLabel === 'Tab' ? 'Insert 4 spaces' : `Insert ${keyLabel}`}
-          >
-            {keyLabel}
-          </button>
-        ))}
-      </div>
+      {!readOnly && (
+        <div
+          className={`extra-keys ${showExtraKeys ? 'is-shown' : ''}`}
+          role="toolbar"
+          aria-label="Coding symbols"
+        >
+          {EXTRA_KEYS.map((keyLabel) => (
+            <button
+              key={keyLabel}
+              type="button"
+              className="extra-key"
+              onMouseDown={(e) => {
+                // Keep focus, and the phone keyboard, in the editor.
+                e.preventDefault();
+              }}
+              onClick={() => insertToken(keyLabel)}
+              aria-label={keyLabel === 'Tab' ? 'Insert 4 spaces' : `Insert ${keyLabel}`}
+            >
+              {keyLabel}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
